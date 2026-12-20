@@ -7,6 +7,7 @@
 <link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/card.css">
+<link rel="stylesheet" href="css/lists.css">
 </head>
 <body>
 <header class="top">
@@ -32,7 +33,8 @@
 
   <!-- DASHBOARD -->
   <section id="app" hidden>
-    <div class="panel">
+    <div class="tabs no-print"><button class="tab on" data-tab="students">Students</button><button class="tab" data-tab="lists">Position Lists</button></div>
+    <div id="studentsView"><div class="panel">
       <div class="bar2">
         <select id="fClass"></select>
         <input id="fQ" type="search" placeholder="Search name / father / roll / card no.">
@@ -45,6 +47,14 @@
         <table class="tbl"><thead><tr><th>Roll</th><th>Student</th><th>Class</th><th>%</th><th>Grade</th><th>Position</th><th>Result</th><th></th></tr></thead>
         <tbody id="rows"></tbody></table>
       </div>
+    </div></div>
+    <div id="listsView" hidden>
+      <div class="panel no-print">
+        <div class="bar2"><select id="lClass"></select><button class="btn ghost" id="lPrint">Print</button><button class="btn" id="lDl">Download PDF</button><button class="btn ok" id="lApply">Apply positions to cards</button></div>
+        <p class="muted" id="lInfo" style="margin:0"></p>
+        <p class="muted" style="margin:4px 0 0">Positions are calculated automatically from total marks (equal marks share the same position, shown as "Joint"). The list updates whenever marks, students or subjects change.</p>
+      </div>
+      <div id="lHost" class="card-host"></div>
     </div>
   </section>
 </main>
