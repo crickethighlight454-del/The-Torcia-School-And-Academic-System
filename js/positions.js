@@ -1,12 +1,12 @@
 import { esc } from './cardview.js';
 export const ordinal = n => { const m = n % 100; return n + (m >= 11 && m <= 13 ? 'th' : ({1:'st',2:'nd',3:'rd'}[n % 10] || 'th')); };
 
-/** Ranks one class by percentage (ties share a position, shown as "Joint"). */
+/** Ranks one class by percentage (ties share a position, shown as "Joint"; next position follows without a gap). */
 export function rankClass(cards) {
   const key = c => Math.round((c.totalMarks ? c.obtained / c.totalMarks : 0) * 1e6);
   const rows = cards.map(c => ({ c, k: key(c) })).sort((a, b) => b.k - a.k || (parseInt(a.c.roll, 10) || 0) - (parseInt(b.c.roll, 10) || 0));
   let rank = 0, prev = null;
-  rows.forEach((r, i) => { if (r.k !== prev) { rank = i + 1; prev = r.k; } r.rank = rank; });
+  rows.forEach(r => { if (r.k !== prev) { rank++; prev = r.k; } r.rank = rank; });   // no gaps: 1st, 1st (Joint), 2nd, 3rd …
   rows.forEach(r => { r.joint = rows.filter(x => x.rank === r.rank).length > 1; r.label = ordinal(r.rank) + (r.joint ? ' (Joint)' : ''); });
   return rows;
 }
@@ -35,7 +35,7 @@ export function buildPages(label, cards) {
         <div class="pl-meta"><div><small>CLASS</small><b>${esc(label)}</b></div><div><small>STUDENTS</small><b>${n}</b></div>
           <div><small>TOP RESULT</small><b>${top}</b></div><div><small>CLASS AVERAGE</small><b>${avg.toFixed(1)}%</b></div>${pages > 1 ? `<div><small>PAGE</small><b>${p + 1} / ${pages}</b></div>` : ''}</div>
         <table class="pl-tbl"><thead><tr><th>POSITION</th><th>ROLL</th><th class="l">STUDENT NAME</th><th class="l">FATHER'S NAME</th><th>TOTAL<br>MARKS</th><th>OBTAINED<br>MARKS</th><th>%</th><th>GRADE</th></tr></thead><tbody>${body}</tbody></table>
-        <div class="pl-sigs"><div><i></i><b>Class Incharge</b></div><div><i></i><b>Principal</b></div></div>
+        <div class="pl-sigs"><div><span class="pl-gap"></span><i></i><b>Class Incharge</b></div><div><img class="pl-sig" src="assets/sig_principal_list.png" alt=""><i></i><b>Principal</b></div></div>
         <footer><span>The Torcia School And Academic System, Mehray Wala</span><span>Principal Contact: 0331-7438174</span></footer>
       </div></div>`);
   }
