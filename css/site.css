@@ -53,9 +53,15 @@ select:disabled,input:disabled{opacity:.55}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2330;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .toast.bad{background:var(--bad)}
 @media print{
+  body[data-print=lists] .top,body[data-print=lists] .tabs,body[data-print=lists] #studentsView,body[data-print=lists] .modal,body[data-print=lists] .foot,body[data-print=lists] .no-print{display:none!important}
+  body[data-print=card] .top,body[data-print=card] #app,body[data-print=card] .no-print{display:none!important}
+  body[data-print=card] .modal{position:static;padding:0;background:none;display:block}body[data-print=card] .sheet{border:0;padding:0;max-width:none}
+
   body{background:#fff}
   .top,.toolbar,.foot,#finder,.no-print{display:none!important}
   main.wrap{max-width:none;padding:0}.card-host{background:none;padding:0;margin:0;border-radius:0}
   .rc-wrap{width:794px!important;height:1123px!important}.rc-scale{transform:none!important}
   @page{size:A4;margin:0}
 }
+
+.tabs{display:flex;gap:8px;margin:18px 0 0}.tab{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:9px 18px;border-radius:10px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px}.tab.on{background:var(--red);border-color:var(--red);color:#fff}
