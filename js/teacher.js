@@ -115,6 +115,12 @@ async function persist(card, isNew) {
   if (isNew && !ids.includes(card.cardNo)) ids.push(card.cardNo);
   card.strength = ids.length;
   card.updatedAt = Date.now();
+  // keep every card's position in this class in step with the Position List
+  const peers = Object.values(S.cards).filter(c => c.classKey === k && c.cardNo !== card.cardNo).concat(card);
+  rankClass(peers).forEach(r => {
+    if (r.c.cardNo === card.cardNo) card.position = r.label;
+    else if (r.c.position !== r.label) updates[`cards/${r.c.cardNo}/position`] = r.label;
+  });
   updates[`cards/${card.cardNo}`] = clean(card);
   updates[`classes/${k}/${card.cardNo}`] = idx(card);
   if (!S.classList[k]) updates[`classList/${k}`] = { label: card.className, order: Object.keys(S.classList).length ? Math.max(...Object.values(S.classList).map(x => x.order)) + 1 : 0 };
@@ -122,6 +128,7 @@ async function persist(card, isNew) {
   await update(ref(db), updates);
   S.cards[card.cardNo] = card;
   ids.forEach(id => { if (S.cards[id]) S.cards[id].strength = ids.length; });
+  Object.entries(updates).forEach(([pth, v]) => { const m = pth.match(/^cards\/([^/]+)\/position$/); if (m && S.cards[m[1]]) S.cards[m[1]].position = v; });
   if (!S.classList[k]) S.classList[k] = updates[`classList/${k}`];
 }
 async function deleteCard(c) {
@@ -129,9 +136,11 @@ async function deleteCard(c) {
   const updates = { [`cards/${c.cardNo}`]: null, [`classes/${c.classKey}/${c.cardNo}`]: null };
   const rest = Object.values(S.cards).filter(x => x.classKey === c.classKey && x.cardNo !== c.cardNo).map(x => x.cardNo);
   rest.forEach(id => { updates[`cards/${id}/strength`] = rest.length; });
+  rankClass(rest.map(id => S.cards[id])).forEach(r => { if (r.c.position !== r.label) updates[`cards/${r.c.cardNo}/position`] = r.label; });
   try {
     await update(ref(db), updates);
     delete S.cards[c.cardNo]; rest.forEach(id => { S.cards[id].strength = rest.length; });
+    Object.entries(updates).forEach(([pth, v]) => { const m = pth.match(/^cards\/([^/]+)\/position$/); if (m && S.cards[m[1]]) S.cards[m[1]].position = v; });
     renderRows(); toast('Deleted.');
   } catch (e) { console.error(e); toast('Delete failed: ' + e.message, true); }
 }
@@ -201,7 +210,7 @@ function buildForm() {
       ${inp('roll', 'Roll no. *', c.roll, 'inputmode="numeric"')}${inp('section', 'Section', c.section)}
       ${inp('grNo', 'GR / Reg. no.', c.grNo)}${inp('dob', 'Date of birth', c.dob, 'placeholder="dd-mm-yyyy"')}
       ${inp('issueDate', 'Date of issue', c.issueDate)}${inp('declaredOn', 'Result declared on', c.declaredOn)}
-      ${inp('position', 'Position in class (e.g. 1st)', c.position)}
+      ${inp('position', 'Position in class (auto-updated)', c.position)}
       <div class="field"><label>Result</label><select name="status">${opts}</select></div>
       ${ninth ? inp('reappear', 'Re-appear / repeat in (subjects)', c.reappear) : inp('promotedTo', 'Promoted to class', c.promotedTo)}
     </div>
