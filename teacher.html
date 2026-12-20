@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Panel – Torcia Results</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/card.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <img src="assets/logo.png" alt="" class="top-logo">
+    <div class="top-t"><h1>Teacher Panel</h1><p>The Torcia School and Academic System · Result Management</p></div>
+    <a class="btn ghost small" href="index.html">Student Portal</a>
+    <button class="btn ghost small" id="logoutBtn" hidden>Log out</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- LOGIN -->
+  <section id="loginBox" class="panel login" hidden>
+    <h2>Teacher Login</h2>
+    <p class="muted">Use the email and password given to you by the school.</p>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+    <div class="field"><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password"></div>
+    <button class="btn" id="loginBtn" style="width:100%">Log in</button>
+    <p style="text-align:center;margin:14px 0 0"><a href="#" id="forgot" class="muted">Forgot password?</a></p>
+    <div id="loginErr" class="err" hidden></div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="app" hidden>
+    <div class="panel">
+      <div class="bar2">
+        <select id="fClass"></select>
+        <input id="fQ" type="search" placeholder="Search name / father / roll / card no.">
+        <button class="btn" id="addBtn">+ Add student</button>
+      </div>
+      <p class="muted" id="count"></p>
+      <div class="tbl-wrap">
+        <table class="tbl"><thead><tr><th>Roll</th><th>Student</th><th>Class</th><th>%</th><th>Grade</th><th>Position</th><th>Result</th><th></th></tr></thead>
+        <tbody id="rows"></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="editModal" class="modal no-print" hidden><div class="sheet" id="editBody"></div></div>
+<div id="viewModal" class="modal" hidden>
+  <div class="sheet" style="max-width:860px">
+    <div class="toolbar no-print" style="margin-top:0"><button class="btn ghost" id="vClose">Close</button><span class="spacer"></span><button class="btn ghost" id="vPrint">Print</button><button class="btn" id="vDl">Download PDF</button></div>
+    <div id="vHost" class="card-host" style="margin:0"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script type="module" src="js/teacher.js"></script>
+</body>
+</html>

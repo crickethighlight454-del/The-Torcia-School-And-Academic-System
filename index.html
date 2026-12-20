@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Result Portal – The Torcia School and Academic System</title>
+<meta name="description" content="Check and download the Annual Examination 2026 result card – The Torcia School and Academic System, Mehray Wala.">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/card.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <img src="assets/logo.png" alt="Torcia logo" class="top-logo">
+    <div class="top-t">
+      <h1>The Torcia School and Academic System</h1>
+      <p>Mehray Wala &nbsp;·&nbsp; Annual Examination 2026 &nbsp;·&nbsp; Result Portal</p>
+    </div>
+    <a class="btn ghost small" href="teacher.html">Teacher Login</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="finder" class="panel">
+    <h2>Find your result card</h2>
+    <p class="muted">Select your class, then type your name or roll number.</p>
+
+    <div class="field">
+      <label for="classSel">1. Class</label>
+      <select id="classSel" disabled><option>Loading classes…</option></select>
+    </div>
+    <div class="field">
+      <label for="q">2. Name or Roll Number</label>
+      <input id="q" type="search" placeholder="e.g. Khadija   or   17" autocomplete="off" disabled>
+    </div>
+
+    <div id="msg" class="muted" aria-live="polite"></div>
+    <ul id="list" class="list"></ul>
+  </section>
+
+  <section id="viewer" hidden>
+    <div class="toolbar">
+      <button class="btn ghost" id="backBtn">← Back</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="printBtn">Print</button>
+      <button class="btn" id="dlBtn">Download PDF</button>
+    </div>
+    <div id="cardHost" class="card-host"></div>
+  </section>
+</main>
+
+<footer class="foot">The Torcia School And Academic System, Mehray Wala · Principal Contact: 0331-7438174</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script type="module" src="js/student.js"></script>
+</body>
+</html>
