@@ -285,3 +285,22 @@ async function onSave(e) {
   }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('editModal').hidden = true; $('viewModal').hidden = true; } });
+
+/* ------------------------------ IMPORT (import.json) ------------------------------ */
+$('impBtn').addEventListener('click', () => $('impFile').click());
+$('impFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  let d;
+  try { d = JSON.parse(await file.text()); } catch { return toast('This is not a valid JSON file.', true); }
+  if (!d.cards || !d.classes || !d.classList) return toast('Wrong file: please choose import.json.', true);
+  const n = Object.keys(d.cards).length;
+  if (!confirm(`Import ${n} result cards?\nCards with the same card number will be overwritten.`)) return;
+  const updates = {};
+  Object.entries(d.classList).forEach(([k, v]) => { updates[`classList/${k}`] = v; });
+  Object.entries(d.classes).forEach(([k, v]) => { updates[`classes/${k}`] = v; });
+  Object.entries(d.cards).forEach(([k, v]) => { updates[`cards/${k}`] = v; });
+  const b = $('impBtn'); b.disabled = true; b.textContent = 'Importing…';
+  try { await update(ref(db), updates); await loadAll(); toast(`Imported ${n} cards ✔`); }
+  catch (err) { console.error(err); toast(/permission/i.test(err.message) ? 'Permission denied – publish the database rules first.' : 'Import failed: ' + err.message, true); }
+  finally { b.disabled = false; b.textContent = 'Import data'; }
+});
