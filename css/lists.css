@@ -27,5 +27,6 @@
 .m1{background:#d9a441}.m2{background:#9aa1ad}.m3{background:#b9714a}
 .pl-sigs{display:flex;justify-content:space-between;margin-top:auto;padding:0 40px 10px}
 .pl-sigs div{width:200px;text-align:center}.pl-sigs i{display:block;border-top:1.5px solid #1d2330;margin-bottom:4px}.pl-sigs b{font-size:11px}
+.pl-sig{display:block;height:84px;max-width:230px;object-fit:contain;margin:0 auto -10px}.pl-gap{display:block;height:74px}
 .pl-in footer{display:flex;justify-content:space-between;font-size:8.5px;color:#555;border-top:1px solid #d9a441;padding-top:4px}
 @media print{.pl-wrap{width:794px!important;height:1123px!important;margin:0;page-break-after:always;break-after:page}.pl-scale{transform:none!important}}
