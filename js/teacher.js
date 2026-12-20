@@ -1,6 +1,7 @@
 import { db, auth, ref, get, update, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from './firebase.js';
 import { recalc, isNinth, STATUS_OPTIONS } from './grading.js';
 import { mountCard, downloadPdf, esc } from './cardview.js';
+import { rankClass, buildPages, mountPages, downloadPagesPdf } from './positions.js';
 
 const $ = id => document.getElementById(id);
 const S = { cards: {}, classList: {}, user: null };
@@ -78,6 +79,7 @@ function renderRows() {
     <button class="btn small" data-a="edit" data-id="${esc(c.cardNo)}">Edit</button>
     <button class="btn danger small" data-a="del" data-id="${esc(c.cardNo)}">Delete</button></td></tr>`).join('')
     || '<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">No students found.</td></tr>';
+  if (!$('listsView').hidden) renderLists();
 }
 $('fClass').addEventListener('change', renderRows);
 $('fQ').addEventListener('input', renderRows);
@@ -92,7 +94,7 @@ $('addBtn').addEventListener('click', () => openEditor(null));
 let viewing = null;
 function openView(c) { viewing = c; $('viewModal').hidden = false; mountCard($('vHost'), c); }
 $('vClose').addEventListener('click', () => { $('viewModal').hidden = true; });
-$('vPrint').addEventListener('click', () => window.print());
+$('vPrint').addEventListener('click', () => printAs('card'));
 $('vDl').addEventListener('click', async ev => {
   const b = ev.currentTarget; b.disabled = true;
   try { await downloadPdf(viewing); } catch (e) { toast('PDF failed – use Print → Save as PDF.', true); console.error(e); }
@@ -303,4 +305,49 @@ $('impFile').addEventListener('change', async e => {
   try { await update(ref(db), updates); await loadAll(); toast(`Imported ${n} cards ✔`); }
   catch (err) { console.error(err); toast(/permission/i.test(err.message) ? 'Permission denied – publish the database rules first.' : 'Import failed: ' + err.message, true); }
   finally { b.disabled = false; b.textContent = 'Import data'; }
+});
+
+/* ------------------------------ POSITION LISTS ------------------------------ */
+function printAs(mode) { document.body.dataset.print = mode; window.print(); }
+window.addEventListener('afterprint', () => { delete document.body.dataset.print; });
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  const lists = b.dataset.tab === 'lists';
+  $('studentsView').hidden = lists; $('listsView').hidden = !lists;
+  if (lists) renderLists();
+}));
+const classKeys = () => Object.entries(S.classList).sort((a, b) => a[1].order - b[1].order).map(e => e[0]);
+let listPages = [];
+function renderLists() {
+  const sel = $('lClass'), cur = sel.value;
+  sel.innerHTML = '<option value="">All classes</option>' + classKeys().map(k => `<option value="${esc(k)}">${esc(S.classList[k].label)}</option>`).join('');
+  sel.value = S.classList[cur] ? cur : '';
+  listPages = [];
+  (sel.value ? [sel.value] : classKeys()).forEach(k => {
+    const cards = Object.values(S.cards).filter(c => c.classKey === k);
+    if (cards.length) listPages.push(...buildPages(S.classList[k].label, cards));
+  });
+  mountPages($('lHost'), listPages);
+  $('lInfo').textContent = `${listPages.length} page${listPages.length === 1 ? '' : 's'} · ${Object.values(S.cards).filter(c => !sel.value || c.classKey === sel.value).length} students`;
+}
+$('lClass').addEventListener('change', renderLists);
+$('lPrint').addEventListener('click', () => printAs('lists'));
+$('lDl').addEventListener('click', async ev => {
+  const b = ev.currentTarget; b.disabled = true;
+  try { await downloadPagesPdf(listPages, 'Position_List_' + ($('lClass').value ? S.classList[$('lClass').value].label : 'All_Classes')); }
+  catch (e) { console.error(e); toast('PDF failed – use Print → Save as PDF.', true); }
+  b.disabled = false;
+});
+$('lApply').addEventListener('click', async () => {
+  const updates = {}; let n = 0;
+  classKeys().forEach(k => rankClass(Object.values(S.cards).filter(c => c.classKey === k)).forEach(r => {
+    if (r.c.position !== r.label) { updates[`cards/${r.c.cardNo}/position`] = r.label; n++; }
+  }));
+  if (!n) return toast('All result cards already show these positions.');
+  if (!confirm(`Write the calculated position on ${n} result card${n > 1 ? 's' : ''}? (Old positions will be replaced.)`)) return;
+  try {
+    await update(ref(db), updates);
+    Object.entries(updates).forEach(([p, v]) => { S.cards[p.split('/')[1]].position = v; });
+    renderRows(); toast(`Positions updated on ${n} cards ✔`);
+  } catch (e) { console.error(e); toast('Failed: ' + e.message, true); }
 });
